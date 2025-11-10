@@ -46,7 +46,34 @@ export function renderClass(
 }
 
 export function concat(a?: string | null, b?: string | null): string {
-  return a ? (b ? a + ' ' + b : a) : b || ''
+  if (!a) return b || ''
+  if (!b) return a
+  
+  // Split both strings by whitespace and filter out empty strings
+  const aClasses = a.split(/\s+/).filter(c => c)
+  const bClasses = b.split(/\s+/).filter(c => c)
+  
+  // Use a Set to track seen classes for deduplication
+  const seen = new Set<string>()
+  const result: string[] = []
+  
+  // Add classes from 'a' first (preserving order)
+  for (const cls of aClasses) {
+    if (!seen.has(cls)) {
+      seen.add(cls)
+      result.push(cls)
+    }
+  }
+  
+  // Add classes from 'b' that haven't been seen
+  for (const cls of bClasses) {
+    if (!seen.has(cls)) {
+      seen.add(cls)
+      result.push(cls)
+    }
+  }
+  
+  return result.join(' ')
 }
 
 export function stringifyClass(value: any): string {

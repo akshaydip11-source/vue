@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
+</head>
+<body>
+  <div id="app">
+    <foo class="bar"></foo>
+  </div>
+
+  <script>
+    Vue.component('foo', {
+      template: '<div class="bar">Foo Component</div>'
+    });
+
+    new Vue({
+      el: '#app'
+    });
+  </script>
+</body>
+</html>
