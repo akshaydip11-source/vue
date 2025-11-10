@@ -333,4 +333,19 @@ describe('api: provide/inject', () => {
 
     expect(new Vue(Comp).$mount().$el.outerHTML).toBe(`<div></div>`)
   })
+
+  it('should warn with key when called outside setup', () => {
+    inject('foo')
+    expect(
+      `inject() can only be used inside setup() or functional components. Injection key: "foo"`
+    ).toHaveBeenWarned()
+  })
+
+  it('should warn with symbol key when called outside setup', () => {
+    const key = Symbol('bar')
+    inject(key)
+    expect(
+      `inject() can only be used inside setup() or functional components. Injection key: "Symbol(bar)"`
+    ).toHaveBeenWarned()
+  })
 })
