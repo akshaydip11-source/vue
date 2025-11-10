@@ -4,6 +4,8 @@ import { inBrowser } from './env'
 import { isPromise } from 'shared/util'
 import { pushTarget, popTarget } from '../observer/dep'
 
+let handlingError = false
+
 export function handleError(err: Error, vm: any, info: string) {
   // Deactivate deps tracking while processing error handler to avoid possible infinite rendering.
   // See: https://github.com/vuejs/vuex/issues/1505
@@ -55,7 +57,13 @@ export function invokeWithErrorHandling(
 
 function globalHandleError(err, vm, info) {
   if (config.errorHandler) {
+    // Prevent recursive error handling
+    if (handlingError) {
+      logError(err, vm, info)
+      return
+    }
     try {
+      handlingError = true
       return config.errorHandler.call(null, err, vm, info)
     } catch (e: any) {
       // if the user intentionally throws the original error in the handler,
@@ -63,6 +71,8 @@ function globalHandleError(err, vm, info) {
       if (e !== err) {
         logError(e, null, 'config.errorHandler')
       }
+    } finally {
+      handlingError = false
     }
   }
   logError(err, vm, info)

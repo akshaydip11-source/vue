@@ -216,6 +216,29 @@ describe('Error handling', () => {
     Vue.config.errorHandler = undefined
   })
 
+  it('should prevent infinite recursion when errorHandler throws repeatedly', () => {
+    let callCount = 0
+    Vue.config.errorHandler = () => {
+      callCount++
+      // This would cause infinite recursion without the fix
+      throw new Error('recursive error in errorHandler')
+    }
+    const vm = new Vue({
+      render(h) {
+        throw new Error('error in render')
+      },
+      renderError(h, err) {
+        return h('div', err.toString())
+      }
+    }).$mount()
+    // errorHandler should only be called once, not recursively
+    expect(callCount).toBe(1)
+    expect('recursive error in errorHandler').toHaveBeenWarned()
+    expect('error in render').toHaveBeenWarned()
+    expect(vm.$el.textContent).toContain('error in render')
+    Vue.config.errorHandler = undefined
+  })
+
   // event handlers that can throw errors or return rejected promise
   ;[
     ['single handler', '<div v-on:click="bork"></div>'],
